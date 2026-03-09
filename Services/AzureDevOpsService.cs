@@ -1,5 +1,6 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.TeamFoundation.SourceControl.WebApi;
+using Microsoft.TeamFoundation.Wiki.WebApi;
 using Microsoft.TeamFoundation.WorkItemTracking.WebApi;
 using Microsoft.TeamFoundation.WorkItemTracking.WebApi.Models;
 using Microsoft.VisualStudio.Services.Common;
@@ -17,6 +18,7 @@ public sealed class AzureDevOpsService : IDisposable
 {
     private readonly WorkItemTrackingHttpClient _witClient;
     private readonly GitHttpClient _gitClient;
+    private readonly WikiHttpClient _wikiClient;
     private readonly VssConnection _connection;
 
     public AzureDevOpsService(IConfiguration config)
@@ -36,6 +38,7 @@ public sealed class AzureDevOpsService : IDisposable
 
         _witClient = _connection.GetClient<WorkItemTrackingHttpClient>();
         _gitClient = _connection.GetClient<GitHttpClient>();
+        _wikiClient = _connection.GetClient<WikiHttpClient>();
     }
 
     // --- Work Items API ---
@@ -264,10 +267,39 @@ public sealed class AzureDevOpsService : IDisposable
         }).ToList();
     }
 
+    // --- Wiki API ---
+
+    public async Task<List<WikiSummary>> GetWikisAsync(string project)
+    {
+        var wikis = await _wikiClient.GetAllWikisAsync(project);
+
+        return wikis.Select(w => new WikiSummary
+        {
+            Id = w.Id.ToString(),
+            Name = w.Name,
+            Type = w.Type.ToString(),
+            Url = w.Url
+        }).ToList();
+    }
+
+    public async Task<WikiPageDetail> GetWikiPageAsync(string project, string wikiIdentifier, string path)
+    {
+        var page = await _wikiClient.GetPageAsync(project, wikiIdentifier, path, includeContent: true);
+
+        return new WikiPageDetail
+        {
+            Path = page.Page.Path,
+            Content = page.Page.Content,
+            Url = page.Page.Url,
+            GitItemPath = page.Page.GitItemPath
+        };
+    }
+
     public void Dispose()
     {
         _witClient.Dispose();
         _gitClient.Dispose();
+        _wikiClient.Dispose();
         _connection.Dispose();
     }
 }
@@ -345,4 +377,20 @@ public class CommitSummary
     public string Author { get; set; } = string.Empty;
     public DateTime Date { get; set; }
     public string Url { get; set; } = string.Empty;
+}
+
+public class WikiSummary
+{
+    public string Id { get; set; } = string.Empty;
+    public string Name { get; set; } = string.Empty;
+    public string Type { get; set; } = string.Empty;
+    public string Url { get; set; } = string.Empty;
+}
+
+public class WikiPageDetail
+{
+    public string Path { get; set; } = string.Empty;
+    public string Content { get; set; } = string.Empty;
+    public string Url { get; set; } = string.Empty;
+    public string GitItemPath { get; set; } = string.Empty;
 }

@@ -17,6 +17,7 @@ builder.Services
     .AddMcpServer()
     .WithStdioServerTransport()
     .WithTools<WorkItemTools>()
-    .WithTools<RepoTools>();
+    .WithTools<RepoTools>()
+    .WithTools<WikiTools>();
 
 await builder.Build().RunAsync();

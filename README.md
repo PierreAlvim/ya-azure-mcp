@@ -13,6 +13,8 @@ An MCP (Model Context Protocol) server that exposes Azure DevOps work item manag
 | **ListPullRequests** | List pull requests for a specific repository by status (`active`, `completed`, `abandoned`, `all`). |
 | **GetPullRequest** | Get detailed information for a single pull request, including its description and full reviewer list/votes. |
 | **ListCommits** | List recent commits in a repository. Can optionally filter by branch name. |
+| **ListWikis** | List all wikis configured in an Azure DevOps project. |
+| **GetWikiPage** | Get the markdown content of a specific wiki page by its path. |
 
 ## Setup
 
@@ -81,6 +83,8 @@ Once the MCP server is connected, try these prompts in your AI chat:
 - *"Show me active pull requests in the `core-api` repository"*
 - *"Get the details for PR #998 and tell me who hasn't approved it yet"*
 - *"What were the last 10 commits on the `main` branch of `web-app`?"*
+- *"List all the wikis available in the backend project"*
+- *"Get the content of the `/Architecture/Database` wiki page"*
 
 ## Development
 
