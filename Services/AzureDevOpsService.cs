@@ -160,6 +160,55 @@ public sealed class AzureDevOpsService : IDisposable
         };
     }
 
+    /// <summary>
+    /// Creates a new work item.
+    /// </summary>
+    public async Task<WorkItemDetail> CreateWorkItemAsync(string project, string type, string title, string description)
+    {
+        var patchDocument = new JsonPatchDocument
+        {
+            new JsonPatchOperation
+            {
+                Operation = Operation.Add,
+                Path = "/fields/System.Title",
+                Value = title
+            }
+        };
+
+        if (!string.IsNullOrWhiteSpace(description))
+        {
+            patchDocument.Add(new JsonPatchOperation
+            {
+                Operation = Operation.Add,
+                Path = "/fields/System.Description",
+                Value = description
+            });
+        }
+
+        var wi = await _witClient.CreateWorkItemAsync(patchDocument, project, type);
+
+        return new WorkItemDetail
+        {
+            Id = wi.Id ?? 0,
+            Title = GetField(wi, "System.Title"),
+            State = GetField(wi, "System.State"),
+            AssignedTo = GetIdentityField(wi, "System.AssignedTo"),
+            WorkItemType = GetField(wi, "System.WorkItemType"),
+            AreaPath = GetField(wi, "System.AreaPath"),
+            IterationPath = GetField(wi, "System.IterationPath"),
+            Tags = GetField(wi, "System.Tags"),
+            Description = GetField(wi, "System.Description"),
+            AcceptanceCriteria = GetField(wi, "Microsoft.VSTS.Common.AcceptanceCriteria"),
+            Priority = GetField(wi, "Microsoft.VSTS.Common.Priority"),
+            Reason = GetField(wi, "System.Reason"),
+            CreatedDate = GetField(wi, "System.CreatedDate"),
+            ChangedDate = GetField(wi, "System.ChangedDate"),
+            BoardColumn = GetField(wi, "System.BoardColumn"),
+            BoardColumnDone = GetField(wi, "System.BoardColumnDone"),
+            Url = wi.Url ?? string.Empty,
+        };
+    }
+
     private static string GetField(WorkItem wi, string fieldName)
     {
         if (wi.Fields != null && wi.Fields.TryGetValue(fieldName, out var value) && value != null)
@@ -267,6 +316,39 @@ public sealed class AzureDevOpsService : IDisposable
         }).ToList();
     }
 
+    public async Task<PullRequestDetail> CreatePullRequestAsync(string repositoryId, string sourceBranch,
+        string targetBranch, string title, string description)
+    {
+        var prToCreate = new GitPullRequest
+        {
+            Title = title,
+            Description = description,
+            SourceRefName = sourceBranch.StartsWith("refs/heads/") ? sourceBranch : $"refs/heads/{sourceBranch}",
+            TargetRefName = targetBranch.StartsWith("refs/heads/") ? targetBranch : $"refs/heads/{targetBranch}"
+        };
+
+        var pr = await _gitClient.CreatePullRequestAsync(prToCreate, repositoryId);
+
+        return new PullRequestDetail
+        {
+            Id = pr.PullRequestId,
+            Title = pr.Title,
+            Description = pr.Description,
+            Status = pr.Status.ToString(),
+            CreatedBy = pr.CreatedBy?.DisplayName ?? "Unknown",
+            SourceBranch = pr.SourceRefName?.Replace("refs/heads/", ""),
+            TargetBranch = pr.TargetRefName?.Replace("refs/heads/", ""),
+            CreationDate = pr.CreationDate,
+            MergeStatus = pr.MergeStatus.ToString(),
+            Reviewers = pr.Reviewers?.Select(r => new ReviewerSummary
+            {
+                Name = r.DisplayName,
+                Vote = r.Vote
+            }).ToList() ?? new List<ReviewerSummary>(),
+            Url = pr.Url
+        };
+    }
+
     // --- Wiki API ---
 
     public async Task<List<WikiSummary>> GetWikisAsync(string project)
@@ -285,6 +367,25 @@ public sealed class AzureDevOpsService : IDisposable
     public async Task<WikiPageDetail> GetWikiPageAsync(string project, string wikiIdentifier, string path)
     {
         var page = await _wikiClient.GetPageAsync(project, wikiIdentifier, path, includeContent: true);
+
+        return new WikiPageDetail
+        {
+            Path = page.Page.Path,
+            Content = page.Page.Content,
+            Url = page.Page.Url,
+            GitItemPath = page.Page.GitItemPath
+        };
+    }
+
+    public async Task<WikiPageDetail> CreateOrUpdateWikiPageAsync(string project, string wikiIdentifier, string path,
+        string content, string version = "")
+    {
+        var parameters = new WikiPageCreateOrUpdateParameters
+        {
+            Content = content
+        };
+
+        var page = await _wikiClient.CreateOrUpdatePageAsync(parameters, project, wikiIdentifier, path, version);
 
         return new WikiPageDetail
         {

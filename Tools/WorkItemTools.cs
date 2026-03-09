@@ -146,4 +146,28 @@ internal class WorkItemTools(AzureDevOpsService azdo)
                 Tags:        {updated.Tags}
                 """;
     });
+
+    [McpServerTool]
+    [Description("Create a new Azure DevOps work item.")]
+    public Task<string> CreateWorkItem(
+        [Description("The Azure DevOps project name.")]
+        string project,
+        [Description("The type of work item (e.g., 'Bug', 'User Story', 'Task').")]
+        string type,
+        [Description("The title of the new work item.")]
+        string title,
+        [Description("The description of the new work item (optional).")]
+        string description = "") => SafeExecuteAsync($"CreateWorkItem '{title}'", async () =>
+    {
+        var wi = await azdo.CreateWorkItemAsync(project, type, title, description);
+        var assignedTo = string.IsNullOrEmpty(wi.AssignedTo) ? "Unassigned" : wi.AssignedTo;
+
+        return $"""
+                Successfully created {wi.WorkItemType} #{wi.Id}:
+                Title:       {wi.Title}
+                State:       {wi.State}
+                Assigned To: {assignedTo}
+                URL:         {wi.Url}
+                """;
+    });
 }

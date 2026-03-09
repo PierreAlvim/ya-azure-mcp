@@ -8,13 +8,15 @@ An MCP (Model Context Protocol) server that exposes Azure DevOps work item manag
 |------|-------------|
 | **SearchWorkItems** | Run a WIQL query to find work items. Returns ID, title, state, assignee, type, area, iteration, and tags. |
 | **GetWorkItem** | Get full details for a single work item by ID, including description, acceptance criteria, board column, and priority. |
-| **UpdateWorkItem** | Update one or more fields on a work item (state, title, assignee, tags, etc.) using a JSON field map. |
+| **CreateWorkItem** | Create a new work item by specifying its project, type, title, and optional description. |
 | **ListRepositories** | List Git repositories in a project or across the entire organization. Returns repository IDs, names, and URLs. |
 | **ListPullRequests** | List pull requests for a specific repository by status (`active`, `completed`, `abandoned`, `all`). |
 | **GetPullRequest** | Get detailed information for a single pull request, including its description and full reviewer list/votes. |
+| **CreatePullRequest** | Create a new pull request between two branches in a repository. |
 | **ListCommits** | List recent commits in a repository. Can optionally filter by branch name. |
 | **ListWikis** | List all wikis configured in an Azure DevOps project. |
 | **GetWikiPage** | Get the markdown content of a specific wiki page by its path. |
+| **CreateOrUpdateWikiPage** | Create a new wiki page or update an existing one with markdown content. |
 
 ## Setup
 
@@ -79,12 +81,15 @@ Once the MCP server is connected, try these prompts in your AI chat:
 - *"Move work item #1234 to the Active state"*
 - *"Assign work item #5678 to user@example.com"*
 - *"Find all user stories in the current sprint"*
+- *"Create a new Bug in the MyProject project titled 'Login failing on Firefox'"*
 - *"List all git repositories in the frontend project"*
 - *"Show me active pull requests in the `core-api` repository"*
 - *"Get the details for PR #998 and tell me who hasn't approved it yet"*
+- *"Create a pull request in `my-repo` from `feature/new-login` to `main`"*
 - *"What were the last 10 commits on the `main` branch of `web-app`?"*
 - *"List all the wikis available in the backend project"*
 - *"Get the content of the `/Architecture/Database` wiki page"*
+- *"Create a new wiki page in the `docs` wiki under `/Setup/Database` with the text 'Run docker-compose up'"*
 
 ## Development
 

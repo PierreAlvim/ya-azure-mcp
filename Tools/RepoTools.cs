@@ -123,6 +123,38 @@ public class RepoTools(AzureDevOpsService devOpsService)
         }
     }
 
+    [McpServerTool]
+    [Description("Create a new Pull Request in a Git repository.")]
+    public async Task<string> CreatePullRequest(
+        [Description("The repository ID or name where the PR lives.")]
+        string repositoryId,
+        [Description("The name of the source branch (e.g. 'feature/my-cool-feature').")]
+        string sourceBranch,
+        [Description("The name of the target branch to merge into (e.g. 'main').")]
+        string targetBranch,
+        [Description("The title of the Pull Request.")]
+        string title,
+        [Description("The description of the Pull Request (optional).")]
+        string description = "")
+    {
+        try
+        {
+            var pr = await devOpsService.CreatePullRequestAsync(repositoryId, sourceBranch, targetBranch, title,
+                description);
+
+            return $"""
+                    Successfully created Pull Request #{pr.Id}: {pr.Title}
+                    Source: {pr.SourceBranch} -> Target: {pr.TargetBranch}
+                    Status: {pr.Status}
+                    URL: {pr.Url}
+                    """;
+        }
+        catch (Exception ex)
+        {
+            return $"Error creating Pull Request in '{repositoryId}': {ex.Message}";
+        }
+    }
+
     private static string GetVoteString(short vote) => vote switch
     {
         10 => "Approved",
