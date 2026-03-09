@@ -1,5 +1,7 @@
 # ya-azure-mcp
 
+[🇺🇸 English](README.md) | [🇧🇷 Português](README.pt-BR.md)
+
 An MCP (Model Context Protocol) server that exposes Azure DevOps work item management tools to AI assistants. Search, inspect, and update work items directly from your IDE's AI chat.
 
 ## Available Tools
